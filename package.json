@@ -35,5 +35,8 @@
   ],
   "resolutions": {
     "drizzle-orm": "^0.38.3"
+  },
+  "dependencies": {
+    "react-scan": "^0.0.54"
   }
 }
