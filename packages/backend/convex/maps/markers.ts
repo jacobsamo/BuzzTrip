@@ -3,7 +3,11 @@ import { z } from "zod";
 import type { CombinedMarker, IconType } from "../../types";
 import { combinedMarkersSchema, markersEditSchema } from "../../zod-schemas";
 import { Id } from "../_generated/dataModel";
+<<<<<<< Updated upstream
 import { authedMutation, authedQuery, logMapEvent } from "../helpers";
+=======
+import { authedMutation, authedQuery, zodQuery } from "../helpers";
+>>>>>>> Stashed changes
 import { createPlace } from "../places";
 
 export const getMarkersView = authedQuery({
@@ -51,6 +55,48 @@ export const getMarkersView = authedQuery({
         })
     );
 
+    return combinedMarkers.filter((m): m is CombinedMarker => !!m);
+  },
+});
+
+/**
+ * Get all markers across all maps with enriched place data.
+ *
+ * Public endpoint - returns all markers in the system combined with place info.
+ * Markers without valid places are filtered out.
+ */
+export const getAllMarkers = zodQuery({
+  args: {},
+  returns: combinedMarkersSchema.array().nullable(),
+  handler: async (ctx, args) => {
+    // Get all markers
+    const markers = await ctx.db
+      .query("markers")
+      .collect();
+
+    // Enrich with place data (parallel lookups)
+    const combinedMarkers = await Promise.all(
+      markers.map(async (marker) => {
+        const place = await ctx.db.get(marker.place_id);
+        if (!place) return null;
+
+        const combinedMarker: CombinedMarker = {
+          ...marker,
+          lat: place?.lat ?? marker.lat,
+          lng: place?.lng ?? marker.lng,
+          place_id: place?._id ?? marker.place_id,
+          icon: marker.icon as IconType,
+          place: {
+            ...place,
+            bounds: place?.bounds ?? null,
+          },
+        };
+
+        return combinedMarker;
+      })
+    );
+
+    // Filter out markers with missing places
     return combinedMarkers.filter((m): m is CombinedMarker => !!m);
   },
 });
