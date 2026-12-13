@@ -152,6 +152,7 @@ function MarkerForm() {
       color: marker?.color ?? "#0B7138",
       bounds: marker?.bounds ?? null,
       map_id: map!.map_id,
+      order: 0,
     },
   });
 

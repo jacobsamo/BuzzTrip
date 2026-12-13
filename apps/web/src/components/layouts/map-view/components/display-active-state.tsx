@@ -3,9 +3,9 @@ import MarkerModal from "@/components/modals/map/create_edit_marker_modal";
 import { useMapStore } from "@/components/providers/map-state-provider";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import DisplayMarkers from "@/components/shared/display-markers";
 import ActiveLocation from "./active_location";
 import DisplayCollection from "./display-collection";
-import DisplayMarker from "./display-marker";
 
 const DisplayActiveState = () => {
   const { activeLocation, collections, markers, getMarkersForCollection } =
@@ -41,13 +41,7 @@ const DisplayActiveState = () => {
           </TabsContent>
           <TabsContent value="markers" className="p-1">
             <ScrollArea>
-              {markers ? (
-                markers.map((marker) => (
-                  <DisplayMarker marker={marker} key={marker.marker_id} />
-                ))
-              ) : (
-                <p>No Markers</p>
-              )}
+              <DisplayMarkers markers={markers} />
             </ScrollArea>
           </TabsContent>
         </Tabs>

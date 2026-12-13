@@ -3,22 +3,10 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import {
-  SidebarMenuAction,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
-} from "@/components/ui/sidebar";
+import { SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
 import { Collection, CombinedMarker } from "@buzztrip/db/types";
-import { ChevronDown, ChevronRight, Pencil } from "lucide-react";
-import MarkerPin from "../../../mapping/google-maps/marker_pin";
-import OpenMarkerButton from "../../../mapping/google-maps/open-marker";
-import { useMap } from "@vis.gl/react-google-maps";
-import { useMapStore } from "@/components/providers/map-state-provider";
-import DisplayMarker from "./display-marker";
-// import { useMap } from "react-map-gl/mapbox";
+import { ChevronDown, ChevronRight } from "lucide-react";
+import DisplayMarkers from "@/components/shared/display-markers";
 
 interface DisplayCollectionProps {
   collection: Collection;
@@ -26,28 +14,6 @@ interface DisplayCollectionProps {
 }
 
 const DisplayCollection = ({ collection, markers }: DisplayCollectionProps) => {
-  const { setMarkerOpen, setActiveLocation } = useMapStore((store) => store);
-
-  // All for zooming to marker using google maps
-  const map = useMap();
-
-  const onMarkerClick = (marker: CombinedMarker) => {
-    if (map) {
-      map.panTo({ lat: marker.lat, lng: marker.lng });
-      map.moveCamera({ zoom: 15 });
-      setActiveLocation(marker);
-    }
-  };
-
-  // For mapbox
-  // const {current} = useMap();
-
-  // const onMarkerClick = (marker: CombinedMarker) => {
-  //   if (current) {
-  //     map.flyTo({ lat: marker.lat, lng: marker.lng });
-  //   }
-  // };
-
   return (
     <Collapsible
       key={collection.collection_id}
@@ -62,17 +28,12 @@ const DisplayCollection = ({ collection, markers }: DisplayCollectionProps) => {
             <ChevronDown className="ml-auto group-data-[state=closed]/collapsible:hidden" />
           </SidebarMenuButton>
         </CollapsibleTrigger>
-        {markers ? (
-          <CollapsibleContent>
-            <SidebarMenuSub className="space-y-2">
-              {markers.map((marker) => (
-                <SidebarMenuSubItem key={marker.marker_id}>
-                  <DisplayMarker marker={marker} />
-                </SidebarMenuSubItem>
-              ))}
-            </SidebarMenuSub>
-          </CollapsibleContent>
-        ) : null}
+        <CollapsibleContent>
+          <DisplayMarkers
+            markers={markers}
+            collectionId={collection.collection_id}
+          />
+        </CollapsibleContent>
       </SidebarMenuItem>
     </Collapsible>
   );

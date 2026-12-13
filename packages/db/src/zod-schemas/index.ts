@@ -52,6 +52,7 @@ export const markersSchema = createSelectSchema(markers).extend({
 export const markersEditSchema = createInsertSchema(markers).extend({
   icon: iconSchema,
   created_by: z.string().optional(),
+  order: z.number(),
 });
 
 export const collectionsSchema = createSelectSchema(collections).extend({
@@ -102,6 +103,7 @@ export const combinedMarkersSchema = placesEditSchema.extend({
   created_by: z.string().optional(),
   place_id: z.string().optional(),
   bounds: boundsSchema.nullable(),
+  order: z.number(),
 });
 
 export const userMapsSchema = mapsSchema.merge(map_usersSchema);

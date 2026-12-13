@@ -12,6 +12,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@atlaskit/pragmatic-drag-and-drop": "^1.5.0",
     "@buzztrip/db": "workspace:*",
     "@buzztrip/tailwind-config": "workspace:*",
     "@clerk/nextjs": "^6.11.3",

@@ -10,6 +10,7 @@ import {
   CreateMarkerSchema,
   CreateMarkersReturnSchema,
 } from "@buzztrip/db/mutations";
+import { z } from "zod";
 
 export const createMarkerRoute = createRoute({
   method: "post",
@@ -83,6 +84,42 @@ export const editMarkerRoute = createRoute({
         },
       },
       description: "Returns an error if user is not authenticated",
+    },
+  },
+});
+
+export const reorderMarkersRoute = createRoute({
+  method: "put",
+  path: "/map/:mapId/markers/reorder",
+  request: {
+    params: z.object({
+      mapId: z.string(),
+    }),
+    body: {
+      content: {
+        "application/json": {
+          schema: z.object({
+            markerOrders: z.array(
+              z.object({
+                marker_id: z.string(),
+                order: z.number(),
+              })
+            ),
+          }),
+        },
+      },
+    },
+  },
+  responses: {
+    200: {
+      content: {
+        "application/json": {
+          schema: z.object({
+            success: z.boolean(),
+          }),
+        },
+      },
+      description: "Edit a marker",
     },
   },
 });

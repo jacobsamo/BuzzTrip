@@ -4,7 +4,7 @@ import { createMarker } from "@buzztrip/db/mutations";
 import { collection_links, markers } from "@buzztrip/db/schema";
 import { NewCollectionLink } from "@buzztrip/db/types";
 import { and, eq } from "drizzle-orm";
-import { createMarkerRoute, editMarkerRoute } from "./marker.routes";
+import { createMarkerRoute, editMarkerRoute, reorderMarkersRoute } from "./marker.routes";
 
 export const createMarkerHandler: AppRouteHandler<
   typeof createMarkerRoute
@@ -113,6 +113,38 @@ export const editMarkerHandler: AppRouteHandler<
       {
         code: "failed_to_object",
         message: "Failed to edit marker",
+        requestId: c.get("requestId"),
+      },
+      400
+    );
+  }
+};
+
+export const reorderMarkersHandler: AppRouteHandler<
+  typeof reorderMarkersRoute
+> = async (c) => {
+  try {
+    const { mapId } = c.req.valid("param");
+    const { markerOrders } = c.req.valid("json");
+    const db = createDb(c.env.TURSO_CONNECTION_URL, c.env.TURSO_AUTH_TOKEN);
+
+    await Promise.all(
+      markerOrders.map(async ({ marker_id, order }) => {
+        await db
+          .update(markers)
+          .set({ order })
+          .where(eq(markers.marker_id, marker_id));
+      })
+    );
+
+    return c.json({ success: true }, 200);
+  } catch (error) {
+    console.error(error);
+    c.get("sentry").captureException(error);
+    return c.json(
+      {
+        code: "failed_to_reorder",
+        message: "Failed to reorder markers",
         requestId: c.get("requestId"),
       },
       400

@@ -114,6 +114,7 @@ export const markers = sqliteTable("markers", {
   updated_at: text("updated_at")
     .default(sql`(CURRENT_TIMESTAMP)`)
     .notNull(),
+  order: integer("order").notNull().default(0),
 });
 
 export const places = sqliteTable("places", {
